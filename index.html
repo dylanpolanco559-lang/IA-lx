@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LX IA - Generador de Scripts Roblox</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            font-family: monospace;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: rgba(10,14,27,0.9);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px solid #9b59b6;
+        }
+        .lx-badge {
+            background: linear-gradient(135deg, #9b59b6, #e74c3c);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 2rem;
+            color: #0a0e27;
+            display: inline-block;
+        }
+        .subtitle {
+            color: #9b59b6;
+            margin-top: 10px;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        .panel {
+            background: rgba(10,14,23,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #9b59b6;
+        }
+        .panel-title {
+            color: #9b59b6;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #9b59b6;
+            padding-bottom: 10px;
+        }
+        textarea {
+            width: 100%;
+            height: 400px;
+            background: #070b14;
+            border: 1px solid #2a2f45;
+            border-radius: 12px;
+            padding: 15px;
+            color: #e0e5ff;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #070b14;
+            border: 1px solid #9b59b6;
+            border-radius: 10px;
+            color: white;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            background: #070b14;
+            border: 1px solid #9b59b6;
+            border-radius: 10px;
+            color: white;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        button {
+            background: #2a2f45;
+            border: 1px solid #9b59b6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #9b59b6;
+            color: #0a0e27;
+        }
+        .btn-primary {
+            background: #9b59b6;
+            color: #0a0e27;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c7293;
+            margin-top: 25px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #9b59b6;
+            color: #0a0e27;
+            padding: 12px 24px;
+            border-radius: 10px;
+            animation: fadeOut 2s ease forwards;
+            z-index: 1000;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .category-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .cat-btn {
+            background: #1a1f35;
+            border: 1px solid #9b59b6;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: #0a0e27;
+            border: 2px solid #9b59b6;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #9b59b6;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <span class="lx-badge">LX IA</span>
+                <p class="subtitle">🤖 Generador de Scripts para Roblox</p>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-title">🤖 Describe lo que quieres</div>
+                <textarea id="prompt" placeholder="Ejemplo:
+- Un script que teletransporte al jugador cuando presione T
+- Una GUI con botones de admin
+- Un auto-clicker automático
+- Un farm de monedas
+- Un kill aura simple"></textarea>
+                
+                <select id="tipoScript">
+                    <option value="normal">📜 Script Normal</option>
+                    <option value="local">👤 LocalScript</option>
+                    <option value="gui">🖼️ GUI con botones</option>
+                    <option value="tool">🔧 Herramienta</option>
+                </select>
+                
+                <div class="category-buttons">
+                    <button class="cat-btn" onclick="categoriaPrompt('teleport')">🚀 Teletransporte</button>
+                    <button class="cat-btn" onclick="categoriaPrompt('gui')">🖥️ GUI</button>
+                    <button class="cat-btn" onclick="categoriaPrompt('farm')">💰 Farm</button>
+                    <button class="cat-btn" onclick="categoriaPrompt('combat')">⚔️ Combat</button>
+                    <button class="cat-btn" onclick="categoriaPrompt('admin')">👑 Admin</button>
+                    <button class="cat-btn" onclick="categoriaPrompt('auto')">🤖 Auto</button>
+                </div>
+                
+                <button class="btn-primary" onclick="generarScript()">✨ Generar Script</button>
+                <button onclick="clearPrompt()">🗑️ Limpiar</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">📝 Script Generado</div>
+                <textarea id="outputCode" readonly placeholder="El script generado aparecerá aquí..."></textarea>
+                <button onclick="copyOutput()">📋 Copiar Script</button>
+                <button onclick="copyLoadstring()">📋 Copiar loadstring</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>LX IA - Genera scripts automáticamente | Basado en plantillas inteligentes</p>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading">
+        <div class="spinner"></div>
+        <h3 style="color:#9b59b6">Generando script...</h3>
+        <p style="color:#8b93b0;">La IA está creando tu script</p>
+    </div>
+
+    <script>
+        const outputCode = document.getElementById('outputCode');
+        const promptText = document.getElementById('prompt');
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }, 500);
+        }
+
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function categoriaPrompt(cat) {
+            let textos = {
+                teleport: "Crea un script que teletransporte al jugador a una posición específica cuando presione la tecla T",
+                gui: "Crea una GUI con un frame, un título y 3 botones que ejecuten diferentes acciones",
+                farm: "Crea un script de farm que recolecte monedas automáticamente",
+                combat: "Crea un kill aura que golpee a los enemigos cercanos",
+                admin: "Crea un script de admin simple con comandos: kill, tp, bring, gui",
+                auto: "Crea un script auto-clicker que haga clic cada 0.1 segundos"
+            };
+            promptText.value = textos[cat] || "Crea un script útil para Roblox";
+            showToast(`📌 Categoría ${cat} seleccionada`);
+        }
+
+        function generarScript() {
+            let prompt = promptText.value;
+            let tipo = document.getElementById('tipoScript').value;
+            
+            if (prompt.trim() === '') {
+                showToast('❌ Describe lo que quieres generar');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                let script = generarPorIA(prompt, tipo);
+                outputCode.value = script;
+                showToast('✅ Script generado correctamente');
+                hideLoading();
+            }, 1500);
+        }
+
+        function generarPorIA(prompt, tipo) {
+            let lowerPrompt = prompt.toLowerCase();
+            let script = "";
+            
+            // Detectar tipo de script por palabras clave
+            if (lowerPrompt.includes('teleport') || lowerPrompt.includes('teletransporte') || lowerPrompt.includes('tp')) {
+                script = `-- LX IA: Script de Teletransporte
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Posiciones predefinidas
+local positions = {
+    lobby = CFrame.new(0, 10, 0),
+    shop = CFrame.new(100, 10, 100),
+    arena = CFrame.new(-100, 10, -100)
+}
+
+-- Teletransportar con tecla T
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.T then
+        humanoidRootPart.CFrame = positions.lobby
+        print("Teletransportado al lobby")
+    elseif input.KeyCode == Enum.KeyCode.Y then
+        humanoidRootPart.CFrame = positions.shop
+        print("Teletransportado a la tienda")
+    elseif input.KeyCode == Enum.KeyCode.U then
+        humanoidRootPart.CFrame = positions.arena
+        print("Teletransportado a la arena")
+    end
+end)
+
+print("[[LX IA]] Script de teletransporte cargado | Presiona T, Y, U")`;
+            }
+            else if (lowerPrompt.includes('gui') || lowerPrompt.includes('ventana') || lowerPrompt.includes('interfaz')) {
+                script = `-- LX IA: Script GUI
+local player = game.Players.LocalPlayer
+
+-- Crear GUI principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LXGui"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 400, 0, 300)
+mainFrame.Position = UDim2.new(0.5, -200, 0.5, -150)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+mainFrame.BorderSizePixel = 2
+mainFrame.BorderColor3 = Color3.fromRGB(155, 89, 182)
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "LX IA - Panel"
+title.TextColor3 = Color3.fromRGB(155, 89, 182)
+title.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = mainFrame
+
+local function createButton(text, yPos, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.8, 0, 0, 40)
+    btn.Position = UDim2.new(0.1, 0, 0, yPos)
+    btn.Text = text
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.Parent = mainFrame
+    btn.MouseButton1Click:Connect(callback)
+end
+
+createButton("Ejecutar", 60, Color3.fromRGB(155, 89, 182), function()
+    print("Botón ejecutado desde LX IA")
+end)
+
+createButton("Info", 110, Color3.fromRGB(52, 152, 219), function()
+    print("Script generado por LX IA")
+end)
+
+createButton("Cerrar", 160, Color3.fromRGB(231, 76, 60), function()
+    screenGui:Destroy()
+end)
+
+print("[[LX IA]] GUI cargada correctamente")`;
+            }
+            else if (lowerPrompt.includes('farm') || lowerPrompt.includes('auto') || lowerPrompt.includes('clicker')) {
+                script = `-- LX IA: Script Auto Farm
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+-- Variables
+local farming = false
+local farmPart = nil
+
+-- Función para farmear
+local function startFarming(part)
+    farming = true
+    farmPart = part
+    print("[[LX IA]] Farm iniciado")
+    
+    while farming and character and character.Parent do
+        humanoidRootPart.CFrame = farmPart.CFrame + Vector3.new(0, 3, 0)
+        task.wait(0.5)
+        
+        -- Simular recolección
+        local proximity = Instance.new("Part")
+        proximity.Size = Vector3.new(5, 5, 5)
+        proximity.Position = farmPart.Position
+        proximity.Parent = workspace
+        task.wait(0.1)
+        proximity:Destroy()
+    end
+end
+
+local function stopFarming()
+    farming = false
+    print("[[LX IA]] Farm detenido")
+end
+
+-- Crear GUI de control
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+frame.Parent = screenGui
+
+local startBtn = Instance.new("TextButton")
+startBtn.Size = UDim2.new(0.9, 0, 0, 40)
+startBtn.Position = UDim2.new(0.05, 0, 0, 10)
+startBtn.Text = "Iniciar Farm"
+startBtn.Parent = frame
+startBtn.MouseButton1Click:Connect(function()
+    local part = Instance.new("Part")
+    part.Size = Vector3.new(4, 1, 4)
+    part.Position = Vector3.new(0, 3, 0)
+    part.Anchored = true
+    part.Parent = workspace
+    startFarming(part)
+end)
+
+local stopBtn = Instance.new("TextButton")
+stopBtn.Size = UDim2.new(0.9, 0, 0, 40)
+stopBtn.Position = UDim2.new(0.05, 0, 0, 55)
+stopBtn.Text = "Detener Farm"
+stopBtn.Parent = frame
+stopBtn.MouseButton1Click:Connect(stopFarming)
+
+print("[[LX IA]] Script de farm cargado | Usa la GUI para controlar")`;
+            }
+            else if (lowerPrompt.includes('kill') || lowerPrompt.includes('combat') || lowerPrompt.includes('ataque')) {
+                script = `-- LX IA: Kill Aura
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local range = 20
+local enabled = true
+
+-- Función para encontrar enemigos
+local function getNearestEnemy()
+    local nearest = nil
+    local shortestDistance = range
+    
+    for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+        if otherPlayer ~= player then
+            local otherChar = otherPlayer.Character
+            if otherChar and otherChar:FindFirstChild("HumanoidRootPart") then
+                local distance = (humanoidRootPart.Position - otherChar.HumanoidRootPart.Position).Magnitude
+                if distance < shortestDistance then
+                    shortestDistance = distance
+                    nearest = otherChar
+                end
+            end
+        end
+    end
+    
+    return nearest
+end
+
+-- Loop de ataque
+task.spawn(function()
+    while enabled do
+        local target = getNearestEnemy()
+        if target and target:FindFirstChild("Humanoid") then
+            local humanoid = target.Humanoid
+            if humanoid.Health > 0 then
+                humanoid.Health = 0
+                print("[[LX IA]] Enemigo eliminado")
+            end
+        end
+        task.wait(0.1)
+    end
+end)
+
+-- Toggle con tecla K
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.K then
+        enabled = not enabled
+        print(enabled and "[[LX IA]] Kill Aura ON" or "[[LX IA]] Kill Aura OFF")
+    end
+end)
+
+print("[[LX IA]] Kill Aura cargado | Presiona K para activar/desactivar")`;
+            }
+            else {
+                script = `-- LX IA: Script Genérico
+local player = game.Players.LocalPlayer
+
+print("[[LX IA]] Script generado para: " .. player.Name)
+
+-- Tu script personalizado aquí
+-- Descripción: ${prompt.substring(0, 100)}
+
+-- Ejemplo de estructura
+local function ejecutar()
+    print("Script ejecutado correctamente")
+    -- Agrega tu lógica aquí
+end
+
+ejecutar()
+
+-- Fin del script generado por LX IA`;
+            }
+            
+            // Ajustar según tipo seleccionado
+            if (tipo === 'local') {
+                script = script.replace('Script Normal', 'LocalScript');
+            } else if (tipo === 'tool') {
+                script = `-- LX IA: Herramienta\nlocal tool = Instance.new("Tool")\ntool.Name = "LXTool"\ntool.RequiresHandle = false\ntool.Parent = game.Players.LocalPlayer.Backpack\n\n${script}`;
+            }
+            
+            return script;
+        }
+
+        function copyOutput() {
+            if (outputCode.value === '') {
+                showToast('❌ Genera un script primero');
+                return;
+            }
+            outputCode.select();
+            document.execCommand('copy');
+            showToast('📋 Script copiado');
+        }
+
+        function copyLoadstring() {
+            if (outputCode.value === '') {
+                showToast('❌ Genera un script primero');
+                return;
+            }
+            let loadstringCmd = `loadstring([[\n${outputCode.value}\n]])()`;
+            navigator.clipboard.writeText(loadstringCmd);
+            showToast('📋 loadstring copiado');
+        }
+
+        function clearPrompt() {
+            promptText.value = '';
+            outputCode.value = '';
+            showToast('🗑️ Limpiado');
+        }
+    </script>
+</body>
+                      </html>
